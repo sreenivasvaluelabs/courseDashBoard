@@ -12,22 +12,23 @@ export default function Dashboard() {
   // Clear all cached data on component mount to ensure fresh data
   useEffect(() => {
     queryClient.invalidateQueries();
+    queryClient.refetchQueries();
   }, []);
 
   const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery<DashboardStats>({
-    queryKey: ['/api/dashboard/stats', filters],
+    queryKey: ['/api/dashboard/stats'],
     staleTime: 0,
     gcTime: 0,
   });
 
   const { data: departmentStats, isLoading: departmentLoading } = useQuery<DepartmentStats[]>({
-    queryKey: ['/api/dashboard/departments', filters],
+    queryKey: ['/api/dashboard/departments'],
     staleTime: 0,
     gcTime: 0,
   });
 
   const { data: courseStats, isLoading: courseLoading } = useQuery<CourseStats[]>({
-    queryKey: ['/api/dashboard/courses', filters],
+    queryKey: ['/api/dashboard/courses'],
     staleTime: 0,
     gcTime: 0,
   });
