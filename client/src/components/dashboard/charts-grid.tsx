@@ -2,8 +2,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { type DepartmentStats, type CourseStats } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MoreHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 interface ChartsGridProps {
   departmentStats?: DepartmentStats[];
@@ -11,8 +9,6 @@ interface ChartsGridProps {
   stats?: any;
   isLoading: boolean;
 }
-
-const COLORS = ['hsl(212, 100%, 40%)', 'hsl(173, 58%, 39%)', 'hsl(43, 74%, 66%)', 'hsl(27, 87%, 67%)', 'hsl(197, 37%, 24%)'];
 
 export default function ChartsGrid({ departmentStats, courseStats, stats, isLoading }: ChartsGridProps) {
   if (isLoading) {
@@ -69,13 +65,10 @@ export default function ChartsGrid({ departmentStats, courseStats, stats, isLoad
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Course 1 Completion Status */}
         <Card className="shadow-sm border border-gray-200">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader>
             <CardTitle className="text-lg font-semibold text-gray-900">
               Course 1 Completion Status
             </CardTitle>
-            <Button variant="ghost" size="sm">
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -102,13 +95,10 @@ export default function ChartsGrid({ departmentStats, courseStats, stats, isLoad
 
         {/* Course Comparison Bar Chart */}
         <Card className="shadow-sm border border-gray-200">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader>
             <CardTitle className="text-lg font-semibold text-gray-900">
               Course Completion Comparison
             </CardTitle>
-            <Button variant="ghost" size="sm">
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -129,13 +119,10 @@ export default function ChartsGrid({ departmentStats, courseStats, stats, isLoad
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Training Completion Status */}
         <Card className="shadow-sm border border-gray-200">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader>
             <CardTitle className="text-lg font-semibold text-gray-900">
               Training Completion Status
             </CardTitle>
-            <Button variant="ghost" size="sm">
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -162,13 +149,10 @@ export default function ChartsGrid({ departmentStats, courseStats, stats, isLoad
 
         {/* Idea Contributors */}
         <Card className="shadow-sm border border-gray-200">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader>
             <CardTitle className="text-lg font-semibold text-gray-900">
               Idea Contributors
             </CardTitle>
-            <Button variant="ghost" size="sm">
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
