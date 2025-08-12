@@ -141,6 +141,14 @@ export class DatabaseStorage implements IStorage {
     await db.delete(competencyRecords);
   }
 
+  async deleteEmployeeByName(name: string): Promise<boolean> {
+    const result = await db.delete(competencyRecords)
+      .where(eq(competencyRecords.associateName, name))
+      .returning();
+    
+    return result.length > 0;
+  }
+
   async getDashboardStats(filters?: FilterOptions): Promise<DashboardStats> {
     const conditions = this.applyFilters(filters);
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

@@ -361,6 +361,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete employee by name
+  app.delete("/api/employees/:name", async (req, res) => {
+    try {
+      const name = decodeURIComponent(req.params.name);
+      const deleted = await storage.deleteEmployeeByName(name);
+      
+      if (deleted) {
+        res.json({ message: `Successfully deleted employee: ${name}` });
+      } else {
+        res.status(404).json({ error: `Employee not found: ${name}` });
+      }
+    } catch (error) {
+      console.error("Error deleting employee:", error);
+      res.status(500).json({ error: "Failed to delete employee" });
+    }
+  });
+
   // Search records
   app.get("/api/search", async (req, res) => {
     try {
