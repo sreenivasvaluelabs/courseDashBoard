@@ -3,8 +3,6 @@ import { cn } from "@/lib/utils";
 import { 
   BarChart3, 
   Table, 
-  Upload, 
-  Download, 
   Users, 
   CheckCircle, 
   XCircle,
@@ -16,8 +14,6 @@ import { useQuery } from "@tanstack/react-query";
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: BarChart3 },
   { name: "Data Records", href: "/data-records", icon: Table },
-  { name: "Import Data", href: "/import", icon: Upload },
-  { name: "Export Data", href: "/export", icon: Download },
 ];
 
 export default function Sidebar() {
@@ -72,21 +68,21 @@ export default function Sidebar() {
           </h3>
           <Card className="bg-gray-50 p-4 space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Total Employees</span>
+              <span className="text-sm text-gray-600">Total Associates</span>
               <span className="text-sm font-semibold text-gray-900">
-                {stats?.totalEmployees || 0}
+                {stats?.totalAssociates || 0}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Completed Courses</span>
+              <span className="text-sm text-gray-600">Training Completed</span>
               <span className="text-sm font-semibold text-green-600">
-                {stats?.completedCourses || 0}
+                {stats?.trainingCompletedCount || 0}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Pending Courses</span>
-              <span className="text-sm font-semibold text-red-600">
-                {stats?.notStartedCourses || 0}
+              <span className="text-sm text-gray-600">Course 1 Completed</span>
+              <span className="text-sm font-semibold text-blue-600">
+                {stats?.course1Completed || 0}
               </span>
             </div>
           </Card>
