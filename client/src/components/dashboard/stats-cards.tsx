@@ -11,7 +11,7 @@ interface StatsCardsProps {
 export default function StatsCards({ stats, isLoading }: StatsCardsProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
         {[...Array(6)].map((_, i) => (
           <Card key={i} className="shadow-sm border border-gray-200">
             <CardContent className="p-4">
@@ -82,8 +82,10 @@ export default function StatsCards({ stats, isLoading }: StatsCardsProps) {
     },
   ];
 
+  console.log('Stats Cards Data:', { totalCards: cards.length, stats, course2: stats?.course2Completed, course3: stats?.course3Completed });
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
       {cards.map((card) => {
         const Icon = card.icon;
         
