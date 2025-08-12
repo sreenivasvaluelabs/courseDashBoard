@@ -32,12 +32,9 @@ export default function Header() {
             <div className="flex items-center space-x-2">
               <Avatar className="w-8 h-8">
                 <AvatarFallback className="bg-cognizant-blue text-white text-sm font-medium">
-                  JD
+                  <User className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>
-              <span className="hidden md:block text-sm font-medium text-gray-700">
-                John Doe
-              </span>
             </div>
           </div>
         </div>
