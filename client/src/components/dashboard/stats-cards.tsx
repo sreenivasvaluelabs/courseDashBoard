@@ -43,6 +43,13 @@ export default function StatsCards({ stats, isLoading }: StatsCardsProps) {
       iconColor: "text-blue-600",
     },
     {
+      title: "Training Completed",
+      value: stats?.trainingCompletedCount || 0,
+      icon: CheckCircle,
+      iconBg: "bg-cognizant-light",
+      iconColor: "text-cognizant-blue",
+    },
+    {
       title: "Course 1 Completed",
       value: stats?.course1Completed || 0,
       subValue: `${course1NotCompleted} not completed`,
@@ -65,13 +72,6 @@ export default function StatsCards({ stats, isLoading }: StatsCardsProps) {
       icon: CheckCircle,
       iconBg: "bg-green-100",
       iconColor: "text-green-600",
-    },
-    {
-      title: "Training Completed",
-      value: stats?.trainingCompletedCount || 0,
-      icon: CheckCircle,
-      iconBg: "bg-cognizant-light",
-      iconColor: "text-cognizant-blue",
     },
     {
       title: "Idea Contributors",

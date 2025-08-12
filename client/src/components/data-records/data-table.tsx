@@ -120,38 +120,29 @@ export default function DataTable({
         <Table>
           <TableHeader className="bg-gray-50">
             <TableRow>
-              <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Employee
-              </TableHead>
-              <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Department
-              </TableHead>
-              <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Course
-              </TableHead>
-              <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </TableHead>
-              <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Progress
-              </TableHead>
-              <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Due Date
-              </TableHead>
-              <TableHead className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Actions
-              </TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course 1</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course 1 Status</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course 2</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course 2 Status</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course 3</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course 3 Status</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Final Status</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Project</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Training</TableHead>
+              <TableHead className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contributor</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody className="bg-white divide-y divide-gray-200">
             {data.map((record) => (
               <TableRow key={record.id} className="hover:bg-gray-50">
-                <TableCell className="px-6 py-4 whitespace-nowrap">
+                <TableCell className="px-4 py-4 whitespace-nowrap">
                   <div className="flex items-center">
-                    <Avatar className="w-10 h-10">
-                      <AvatarFallback className="bg-gray-300 text-gray-700 text-sm font-medium">
-                        {record.employeeName
-                          ? record.employeeName
+                    <Avatar className="w-8 h-8">
+                      <AvatarFallback className="bg-gray-300 text-gray-700 text-xs font-medium">
+                        {record.associateName
+                          ? record.associateName
                               .split(' ')
                               .map(n => n[0])
                               .join('')
@@ -160,41 +151,73 @@ export default function DataTable({
                           : 'NA'}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="ml-4">
-                      <div className="text-sm font-medium text-gray-900">{record.employeeName}</div>
-                      <div className="text-sm text-gray-500">{record.employeeEmail}</div>
+                    <div className="ml-3">
+                      <div className="text-sm font-medium text-gray-900">{record.associateName}</div>
+                      <div className="text-xs text-gray-500">ID: {record.associateId}</div>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {record.department}
+                <TableCell className="px-4 py-4 text-sm text-gray-900">
+                  <div className="text-sm">{record.course1Name}</div>
+                  <div className="text-xs text-gray-500">{record.course1Code}</div>
                 </TableCell>
-                <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {record.courseName}
-                </TableCell>
-                <TableCell className="px-6 py-4 whitespace-nowrap">
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(record.status)}`}>
-                    {record.status === 'not-started' ? 'Not Started' : 
-                     record.status === 'in-progress' ? 'In Progress' : 
-                     'Completed'}
+                <TableCell className="px-4 py-4">
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    record.course1Status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                  }`}>
+                    {record.course1Status || 'Not Started'}
                   </span>
                 </TableCell>
-                <TableCell className="px-6 py-4 whitespace-nowrap">
-                  <div className="w-full">
-                    <Progress value={record.progress} className="w-full h-2" />
-                    <span className="text-xs text-gray-600 mt-1">{record.progress}%</span>
-                  </div>
+                <TableCell className="px-4 py-4 text-sm text-gray-900">
+                  <div className="text-sm">{record.course2Name}</div>
+                  <div className="text-xs text-gray-500">{record.course2Code}</div>
                 </TableCell>
-                <TableCell className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {record.dueDate ? new Date(record.dueDate).toLocaleDateString() : '-'}
+                <TableCell className="px-4 py-4">
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    record.course2Status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                  }`}>
+                    {record.course2Status || 'Not Started'}
+                  </span>
                 </TableCell>
-                <TableCell className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                  <Button variant="link" className="text-cognizant-blue hover:text-cognizant-dark mr-3 p-0">
-                    View
-                  </Button>
-                  <Button variant="link" className="text-gray-600 hover:text-gray-900 p-0">
-                    Edit
-                  </Button>
+                <TableCell className="px-4 py-4 text-sm text-gray-900">
+                  <div className="text-sm">{record.course3Name}</div>
+                  <div className="text-xs text-gray-500">{record.course3Code}</div>
+                </TableCell>
+                <TableCell className="px-4 py-4">
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    record.course3Status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                  }`}>
+                    {record.course3Status || 'Not Started'}
+                  </span>
+                </TableCell>
+                <TableCell className="px-4 py-4">
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    record.finalCompletionStatus === 'Completed' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'
+                  }`}>
+                    {record.finalCompletionStatus || 'Not Complete'}
+                  </span>
+                </TableCell>
+                <TableCell className="px-4 py-4 text-sm text-gray-900">
+                  <div className="text-sm">{record.projectName}</div>
+                  <div className="text-xs text-gray-500">ID: {record.projectId}</div>
+                </TableCell>
+                <TableCell className="px-4 py-4 text-sm text-gray-900">
+                  <div className="text-sm">{record.clientName}</div>
+                  <div className="text-xs text-gray-500">ID: {record.clientId}</div>
+                </TableCell>
+                <TableCell className="px-4 py-4">
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    record.trainingCompleted === 'Yes' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                  }`}>
+                    {record.trainingCompleted || 'No'}
+                  </span>
+                </TableCell>
+                <TableCell className="px-4 py-4">
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    record.ideaContributor === 'Yes' || record.ideaContributor === '2025' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'
+                  }`}>
+                    {record.ideaContributor || 'No'}
+                  </span>
                 </TableCell>
               </TableRow>
             ))}

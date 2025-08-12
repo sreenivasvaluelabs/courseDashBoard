@@ -107,9 +107,11 @@ export default function FilterSection({ onFilterChange }: FilterSectionProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Project IDs</SelectItem>
-                <SelectItem value="1001">1001</SelectItem>
-                <SelectItem value="1002">1002</SelectItem>
-                <SelectItem value="1003">1003</SelectItem>
+                <SelectItem value="1000449687">1000449687</SelectItem>
+                <SelectItem value="1000318372">1000318372</SelectItem>
+                <SelectItem value="1000444739">1000444739</SelectItem>
+                <SelectItem value="1000406420">1000406420</SelectItem>
+                <SelectItem value="1000411678">1000411678</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -123,9 +125,11 @@ export default function FilterSection({ onFilterChange }: FilterSectionProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Projects</SelectItem>
-                <SelectItem value="Project Alpha">Project Alpha</SelectItem>
-                <SelectItem value="Project Beta">Project Beta</SelectItem>
-                <SelectItem value="Project Gamma">Project Gamma</SelectItem>
+                <SelectItem value="Sandoz -SMQS enhancement-JUL 2">Sandoz -SMQS enhancement-JUL 2</SelectItem>
+                <SelectItem value="Sandoz -CF - BA - LMS - Data M">Sandoz -CF - BA - LMS - Data M</SelectItem>
+                <SelectItem value="Mars, I-Digital Operations-SEP">Mars, I-Digital Operations-SEP</SelectItem>
+                <SelectItem value="Smith &-Sitecore 2024-FEB 2024">Smith &-Sitecore 2024-FEB 2024</SelectItem>
+                <SelectItem value="SS168 Vertex_Cognizant_VANZ">SS168 Vertex_Cognizant_VANZ</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -139,9 +143,11 @@ export default function FilterSection({ onFilterChange }: FilterSectionProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Client IDs</SelectItem>
-                <SelectItem value="C001">C001</SelectItem>
-                <SelectItem value="C002">C002</SelectItem>
-                <SelectItem value="C003">C003</SelectItem>
+                <SelectItem value="1308685">1308685</SelectItem>
+                <SelectItem value="1326476">1326476</SelectItem>
+                <SelectItem value="1201753">1201753</SelectItem>
+                <SelectItem value="1220609">1220609</SelectItem>
+                <SelectItem value="1223229">1223229</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -155,9 +161,11 @@ export default function FilterSection({ onFilterChange }: FilterSectionProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Clients</SelectItem>
-                <SelectItem value="Microsoft">Microsoft</SelectItem>
-                <SelectItem value="Google">Google</SelectItem>
-                <SelectItem value="Amazon">Amazon</SelectItem>
+                <SelectItem value="Mylan Pharmaceuticals Private Limited">Mylan Pharmaceuticals</SelectItem>
+                <SelectItem value="Carrier Corporation">Carrier Corporation</SelectItem>
+                <SelectItem value="Jazz pharma UK Ltd">Jazz pharma UK Ltd</SelectItem>
+                <SelectItem value="Horizon BCBS of New Jersey">Horizon BCBS of New Jersey</SelectItem>
+                <SelectItem value="PEPSICO GLOBAL BUSINESS SERVICES INDIA L">PEPSICO GLOBAL BUSINESS</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -171,9 +179,11 @@ export default function FilterSection({ onFilterChange }: FilterSectionProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Supervisor IDs</SelectItem>
-                <SelectItem value="S001">S001</SelectItem>
-                <SelectItem value="S002">S002</SelectItem>
-                <SelectItem value="S003">S003</SelectItem>
+                <SelectItem value="494321">494321</SelectItem>
+                <SelectItem value="2098648">2098648</SelectItem>
+                <SelectItem value="306752">306752</SelectItem>
+                <SelectItem value="739377">739377</SelectItem>
+                <SelectItem value="696626">696626</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -187,9 +197,11 @@ export default function FilterSection({ onFilterChange }: FilterSectionProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Supervisors</SelectItem>
-                <SelectItem value="John Smith">John Smith</SelectItem>
-                <SelectItem value="Sarah Johnson">Sarah Johnson</SelectItem>
-                <SelectItem value="Michael Brown">Michael Brown</SelectItem>
+                <SelectItem value="Pavan Kumar,DK">Pavan Kumar,DK</SelectItem>
+                <SelectItem value="Kiran,Halleppanavar">Kiran,Halleppanavar</SelectItem>
+                <SelectItem value="Vydehi,Munagala">Vydehi,Munagala</SelectItem>
+                <SelectItem value="Suman,Sarkar">Suman,Sarkar</SelectItem>
+                <SelectItem value="Hemendra,Agrawal">Hemendra,Agrawal</SelectItem>
               </SelectContent>
             </Select>
           </div>
