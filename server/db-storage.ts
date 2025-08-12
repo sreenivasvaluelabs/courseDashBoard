@@ -132,6 +132,15 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
+  async createEmployee(employee: InsertCompetencyRecord): Promise<CompetencyRecord> {
+    const [created] = await db.insert(competencyRecords).values(employee).returning();
+    return created;
+  }
+
+  async clearAllEmployees(): Promise<void> {
+    await db.delete(competencyRecords);
+  }
+
   async getDashboardStats(filters?: FilterOptions): Promise<DashboardStats> {
     const conditions = this.applyFilters(filters);
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

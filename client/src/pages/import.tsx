@@ -1,202 +1,172 @@
-import ExcelUpload from "@/components/excel/excel-upload";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Download, FileSpreadsheet, Users } from "lucide-react";
+import { Upload, AlertCircle, CheckCircle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function ImportPage() {
+  const [file, setFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<string>("");
   const { toast } = useToast();
-  const queryClient = useQueryClient();
 
-  const sampleDataMutation = useMutation({
-    mutationFn: async () => {
-      // Create sample data for demonstration
-      const sampleData = [
-        {
-          employeeId: "EMP001",
-          employeeName: "John Smith",
-          employeeEmail: "john.smith@cognizant.com",
-          department: "Engineering",
-          courseName: "Advanced React Development",
-          courseCategory: "Technical Skills",
-          status: "completed",
-          progress: 100,
-          startDate: "2024-01-15",
-          completionDate: "2024-02-15",
-          dueDate: "2024-03-01"
-        },
-        {
-          employeeId: "EMP002",
-          employeeName: "Sarah Johnson",
-          employeeEmail: "sarah.johnson@cognizant.com",
-          department: "Human Resources",
-          courseName: "Leadership Development",
-          courseCategory: "Soft Skills",
-          status: "in-progress",
-          progress: 65,
-          startDate: "2024-02-01",
-          completionDate: null,
-          dueDate: "2024-04-01"
-        },
-        {
-          employeeId: "EMP003",
-          employeeName: "Mike Chen",
-          employeeEmail: "mike.chen@cognizant.com",
-          department: "Engineering",
-          courseName: "Cloud Architecture",
-          courseCategory: "Technical Skills",
-          status: "not-started",
-          progress: 0,
-          startDate: null,
-          completionDate: null,
-          dueDate: "2024-05-01"
-        },
-        {
-          employeeId: "EMP004",
-          employeeName: "Emily Davis",
-          employeeEmail: "emily.davis@cognizant.com",
-          department: "Sales",
-          courseName: "Customer Relationship Management",
-          courseCategory: "Professional Skills",
-          status: "completed",
-          progress: 100,
-          startDate: "2024-01-01",
-          completionDate: "2024-01-30",
-          dueDate: "2024-02-15"
-        },
-        {
-          employeeId: "EMP005",
-          employeeName: "David Wilson",
-          employeeEmail: "david.wilson@cognizant.com",
-          department: "Marketing",
-          courseName: "Digital Marketing Fundamentals",
-          courseCategory: "Marketing Skills",
-          status: "in-progress",
-          progress: 80,
-          startDate: "2024-02-15",
-          completionDate: null,
-          dueDate: "2024-04-15"
-        },
-        {
-          employeeId: "EMP006",
-          employeeName: "Lisa Rodriguez",
-          employeeEmail: "lisa.rodriguez@cognizant.com",
-          department: "Finance",
-          courseName: "Financial Analysis",
-          courseCategory: "Financial Skills",
-          status: "completed",
-          progress: 100,
-          startDate: "2024-01-10",
-          completionDate: "2024-02-10",
-          dueDate: "2024-03-01"
-        }
-      ];
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+      if (selectedFile.type !== "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
+        toast({
+          title: "Invalid file type",
+          description: "Please select an Excel file (.xlsx)",
+          variant: "destructive"
+        });
+        return;
+      }
+      setFile(selectedFile);
+    }
+  };
 
-      const promises = sampleData.map(record => 
-        fetch('/api/competency-records', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(record),
-        })
-      );
-
-      await Promise.all(promises);
-      return { message: `Successfully created ${sampleData.length} sample records` };
-    },
-    onSuccess: (data) => {
+  const handleUpload = async () => {
+    if (!file) {
       toast({
-        title: "Sample Data Created",
-        description: data.message,
+        title: "No file selected",
+        description: "Please select an Excel file to upload",
+        variant: "destructive"
       });
-      // Invalidate queries to refresh data
-      queryClient.invalidateQueries({ queryKey: ['/api/competency-records'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/dashboard/stats'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/dashboard/departments'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/dashboard/courses'] });
-    },
-    onError: (error: Error) => {
+      return;
+    }
+
+    setIsUploading(true);
+    setUploadProgress("Preparing file upload...");
+
+    try {
+      const formData = new FormData();
+      formData.append("excel", file);
+
+      setUploadProgress("Uploading file and processing data...");
+
+      const response = await fetch("/api/import/excel", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Upload failed");
+      }
+
+      const result = await response.json();
+      
+      setUploadProgress("Upload completed successfully!");
+      
       toast({
-        title: "Failed to Create Sample Data",
-        description: error.message,
-        variant: "destructive",
+        title: "Upload successful",
+        description: `Processed ${result.recordsProcessed} employee records`,
       });
-    },
-  });
+
+      // Clear the file input
+      setFile(null);
+      const fileInput = document.getElementById("file-input") as HTMLInputElement;
+      if (fileInput) fileInput.value = "";
+
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast({
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Failed to upload file",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploading(false);
+      setUploadProgress("");
+    }
+  };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Import Competency Data</h1>
+    <div className="container mx-auto p-6 max-w-4xl">
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Import Excel Data</h1>
         <p className="text-gray-600">
-          Upload Excel files containing employee competency and training data to populate your dashboard.
+          Upload a new Excel file to replace all existing employee training data
         </p>
       </div>
 
-      <div className="grid gap-6">
-        {/* Excel Upload Section */}
-        <ExcelUpload />
-
-        {/* Sample Data Section */}
-        <Card className="shadow-sm border border-gray-200">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Users className="h-5 w-5" />
-              <span>Sample Data</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-6">
-              <p className="text-gray-600 mb-4">
-                Don't have data ready? Load sample competency records to explore the dashboard features.
-              </p>
-              <Button 
-                onClick={() => sampleDataMutation.mutate()}
-                disabled={sampleDataMutation.isPending}
-                className="bg-cognizant-blue hover:bg-cognizant-dark"
-              >
-                {sampleDataMutation.isPending ? "Loading..." : "Load Sample Data"}
-              </Button>
+      <Card className="mb-6">
+        <CardContent className="p-6">
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="file-input" className="block text-sm font-medium text-gray-700 mb-2">
+                Select Excel File (.xlsx)
+              </label>
+              <Input
+                id="file-input"
+                type="file"
+                accept=".xlsx"
+                onChange={handleFileChange}
+                disabled={isUploading}
+                className="cursor-pointer"
+              />
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Template Download Section */}
-        <Card className="shadow-sm border border-gray-200">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <FileSpreadsheet className="h-5 w-5" />
-              <span>Excel Template</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
-              <h4 className="text-sm font-medium text-gray-900 mb-2">Required Columns</h4>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm text-gray-600">
-                <div>• Employee ID</div>
-                <div>• Employee Name</div>
-                <div>• Email</div>
-                <div>• Department</div>
-                <div>• Course Name</div>
-                <div>• Course Category</div>
-                <div>• Status</div>
-                <div>• Progress</div>
-                <div>• Start Date</div>
-                <div>• Completion Date</div>
-                <div>• Due Date</div>
+            {file && (
+              <div className="bg-blue-50 p-3 rounded-lg">
+                <p className="text-sm text-blue-700">
+                  Selected file: <strong>{file.name}</strong>
+                </p>
+                <p className="text-xs text-blue-600">
+                  Size: {(file.size / 1024 / 1024).toFixed(2)} MB
+                </p>
               </div>
-              <div className="mt-4">
-                <Button variant="outline" className="flex items-center">
-                  <Download className="h-4 w-4 mr-2" />
-                  Download Template
-                </Button>
+            )}
+
+            <Button 
+              onClick={handleUpload}
+              disabled={!file || isUploading}
+              className="w-full"
+              size="lg"
+            >
+              {isUploading ? (
+                <>
+                  <Upload className="w-4 h-4 mr-2 animate-spin" />
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <Upload className="w-4 h-4 mr-2" />
+                  Upload Excel File
+                </>
+              )}
+            </Button>
+
+            {uploadProgress && (
+              <div className="bg-green-50 p-3 rounded-lg">
+                <p className="text-sm text-green-700">{uploadProgress}</p>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Alert>
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          <strong>Important:</strong> Uploading a new Excel file will completely replace all existing employee data. 
+          Make sure your Excel file contains all the employee records you want to keep.
+        </AlertDescription>
+      </Alert>
+
+      <Card className="mt-6">
+        <CardContent className="p-6">
+          <h3 className="text-lg font-semibold mb-3">Excel File Requirements</h3>
+          <div className="space-y-2 text-sm text-gray-600">
+            <p>• File format: Excel (.xlsx) only</p>
+            <p>• Required columns: Associate ID, Associate Name, Course completion columns</p>
+            <p>• The system will automatically detect and map columns from your Excel file</p>
+            <p>• All existing data will be deleted and replaced with the new file data</p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

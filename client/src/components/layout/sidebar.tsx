@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: BarChart3 },
   { name: "Data Records", href: "/data-records", icon: Table },
+  { name: "Import Data", href: "/import", icon: Zap },
 ];
 
 export default function Sidebar() {

@@ -309,6 +309,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // File upload endpoint for Excel import - replaces all existing data
+  app.post("/api/import/excel", upload.single("excel"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      console.log("Processing Excel file:", req.file.originalname);
+
+      // Read the Excel file
+      const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+      console.log(`Found ${jsonData.length} rows in Excel file`);
+
+      // Clear existing data first
+      await storage.clearAllEmployees();
+      console.log("Cleared existing employee data");
+
+      // Process and insert new data
+      let processedCount = 0;
+      for (const row of jsonData) {
+        try {
+          const employee = mapExcelRowToEmployee(row as any);
+          if (employee.associateId && employee.associateName) {
+            await storage.createEmployee(employee);
+            processedCount++;
+          }
+        } catch (error) {
+          console.warn("Skipping invalid row:", error);
+        }
+      }
+
+      console.log(`Successfully processed ${processedCount} employee records`);
+
+      res.json({
+        success: true,
+        recordsProcessed: processedCount,
+        message: `Successfully imported ${processedCount} employee records`
+      });
+
+    } catch (error) {
+      console.error("Excel import error:", error);
+      res.status(500).json({
+        error: "Failed to process Excel file",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
   // Search records
   app.get("/api/search", async (req, res) => {
     try {
