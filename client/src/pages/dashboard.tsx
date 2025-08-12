@@ -1,59 +1,35 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import StatsCards from "@/components/dashboard/stats-cards";
 import ChartsGrid from "@/components/dashboard/charts-grid";
 import FilterSection from "@/components/dashboard/filter-section";
-import { type FilterOptions } from "@shared/schema";
+import { type FilterOptions, type DashboardStats, type DepartmentStats, type CourseStats } from "@shared/schema";
 
 export default function Dashboard() {
   const [filters, setFilters] = useState<FilterOptions>({});
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  // Clear all cached data on component mount to ensure fresh data
+  useEffect(() => {
+    queryClient.invalidateQueries();
+  }, []);
+
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery<DashboardStats>({
     queryKey: ['/api/dashboard/stats', filters],
-    queryFn: async ({ queryKey }) => {
-      const [url, filterParams] = queryKey;
-      const searchParams = new URLSearchParams();
-      
-      Object.entries(filterParams as FilterOptions).forEach(([key, value]) => {
-        if (value) searchParams.append(key, value);
-      });
-      
-      const response = await fetch(`${url}?${searchParams}`);
-      if (!response.ok) throw new Error('Failed to fetch stats');
-      return response.json();
-    },
+    staleTime: 0,
+    gcTime: 0,
   });
 
-  const { data: departmentStats, isLoading: departmentLoading } = useQuery({
+  const { data: departmentStats, isLoading: departmentLoading } = useQuery<DepartmentStats[]>({
     queryKey: ['/api/dashboard/departments', filters],
-    queryFn: async ({ queryKey }) => {
-      const [url, filterParams] = queryKey;
-      const searchParams = new URLSearchParams();
-      
-      Object.entries(filterParams as FilterOptions).forEach(([key, value]) => {
-        if (value) searchParams.append(key, value);
-      });
-      
-      const response = await fetch(`${url}?${searchParams}`);
-      if (!response.ok) throw new Error('Failed to fetch department stats');
-      return response.json();
-    },
+    staleTime: 0,
+    gcTime: 0,
   });
 
-  const { data: courseStats, isLoading: courseLoading } = useQuery({
+  const { data: courseStats, isLoading: courseLoading } = useQuery<CourseStats[]>({
     queryKey: ['/api/dashboard/courses', filters],
-    queryFn: async ({ queryKey }) => {
-      const [url, filterParams] = queryKey;
-      const searchParams = new URLSearchParams();
-      
-      Object.entries(filterParams as FilterOptions).forEach(([key, value]) => {
-        if (value) searchParams.append(key, value);
-      });
-      
-      const response = await fetch(`${url}?${searchParams}`);
-      if (!response.ok) throw new Error('Failed to fetch course stats');
-      return response.json();
-    },
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const handleFilterChange = (newFilters: FilterOptions) => {
