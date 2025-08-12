@@ -11,9 +11,9 @@ interface StatsCardsProps {
 export default function StatsCards({ stats, isLoading }: StatsCardsProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+      <div className="flex flex-wrap gap-4 mb-6">
         {[...Array(6)].map((_, i) => (
-          <Card key={i} className="shadow-sm border border-gray-200">
+          <Card key={i} className="shadow-sm border border-gray-200 flex-1 min-w-[200px] max-w-[250px]">
             <CardContent className="p-4">
               <div className="flex items-center">
                 <Skeleton className="w-8 h-8 rounded-md mr-3" />
@@ -85,18 +85,18 @@ export default function StatsCards({ stats, isLoading }: StatsCardsProps) {
   console.log('Stats Cards Data:', { totalCards: cards.length, stats, course2: stats?.course2Completed, course3: stats?.course3Completed });
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+    <div className="flex flex-wrap gap-4 mb-6">
       {cards.map((card) => {
         const Icon = card.icon;
         
         return (
-          <Card key={card.title} className="shadow-sm border border-gray-200">
+          <Card key={card.title} className="shadow-sm border border-gray-200 flex-1 min-w-[200px] max-w-[250px]">
             <CardContent className="p-4">
               <div className="flex items-center">
-                <div className={`${card.iconBg} p-2 rounded-md mr-3`}>
+                <div className={`${card.iconBg} p-2 rounded-md mr-3 flex-shrink-0`}>
                   <Icon className={`w-5 h-5 ${card.iconColor}`} />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium text-gray-600">{card.title}</p>
                   <p className="text-xl font-bold text-gray-900">{card.value}</p>
                   {card.subValue && (
