@@ -151,11 +151,13 @@ export default function DataTable({
                     <Avatar className="w-10 h-10">
                       <AvatarFallback className="bg-gray-300 text-gray-700 text-sm font-medium">
                         {record.employeeName
-                          .split(' ')
-                          .map(n => n[0])
-                          .join('')
-                          .toUpperCase()
-                          .slice(0, 2)}
+                          ? record.employeeName
+                              .split(' ')
+                              .map(n => n[0])
+                              .join('')
+                              .toUpperCase()
+                              .slice(0, 2)
+                          : 'NA'}
                       </AvatarFallback>
                     </Avatar>
                     <div className="ml-4">

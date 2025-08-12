@@ -92,7 +92,104 @@ export default function FilterSection({ onFilterChange }: FilterSectionProps) {
               <SelectContent>
                 <SelectItem value="all">All</SelectItem>
                 <SelectItem value="Yes">Yes</SelectItem>
+                <SelectItem value="2025">2025</SelectItem>
                 <SelectItem value="No">No</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Project ID */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Project ID</label>
+            <Select value={filters.projectId || "all"} onValueChange={(value) => handleFilterChange('projectId', value === "all" ? "" : value)}>
+              <SelectTrigger className="focus:ring-2 focus:ring-cognizant-blue focus:border-cognizant-blue">
+                <SelectValue placeholder="All Project IDs" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Project IDs</SelectItem>
+                <SelectItem value="1001">1001</SelectItem>
+                <SelectItem value="1002">1002</SelectItem>
+                <SelectItem value="1003">1003</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Project Name */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Project Name</label>
+            <Select value={filters.projectName || "all"} onValueChange={(value) => handleFilterChange('projectName', value === "all" ? "" : value)}>
+              <SelectTrigger className="focus:ring-2 focus:ring-cognizant-blue focus:border-cognizant-blue">
+                <SelectValue placeholder="All Projects" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Projects</SelectItem>
+                <SelectItem value="Project Alpha">Project Alpha</SelectItem>
+                <SelectItem value="Project Beta">Project Beta</SelectItem>
+                <SelectItem value="Project Gamma">Project Gamma</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Client ID */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Client ID</label>
+            <Select value={filters.clientId || "all"} onValueChange={(value) => handleFilterChange('clientId', value === "all" ? "" : value)}>
+              <SelectTrigger className="focus:ring-2 focus:ring-cognizant-blue focus:border-cognizant-blue">
+                <SelectValue placeholder="All Client IDs" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Client IDs</SelectItem>
+                <SelectItem value="C001">C001</SelectItem>
+                <SelectItem value="C002">C002</SelectItem>
+                <SelectItem value="C003">C003</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Client Name */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Client Name</label>
+            <Select value={filters.clientName || "all"} onValueChange={(value) => handleFilterChange('clientName', value === "all" ? "" : value)}>
+              <SelectTrigger className="focus:ring-2 focus:ring-cognizant-blue focus:border-cognizant-blue">
+                <SelectValue placeholder="All Clients" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Clients</SelectItem>
+                <SelectItem value="Microsoft">Microsoft</SelectItem>
+                <SelectItem value="Google">Google</SelectItem>
+                <SelectItem value="Amazon">Amazon</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* HCM Supervisor ID */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">HCM Supervisor ID</label>
+            <Select value={filters.hcmSupervisorId || "all"} onValueChange={(value) => handleFilterChange('hcmSupervisorId', value === "all" ? "" : value)}>
+              <SelectTrigger className="focus:ring-2 focus:ring-cognizant-blue focus:border-cognizant-blue">
+                <SelectValue placeholder="All Supervisor IDs" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Supervisor IDs</SelectItem>
+                <SelectItem value="S001">S001</SelectItem>
+                <SelectItem value="S002">S002</SelectItem>
+                <SelectItem value="S003">S003</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* HCM Supervisor Name */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">HCM Supervisor Name</label>
+            <Select value={filters.hcmSupervisorName || "all"} onValueChange={(value) => handleFilterChange('hcmSupervisorName', value === "all" ? "" : value)}>
+              <SelectTrigger className="focus:ring-2 focus:ring-cognizant-blue focus:border-cognizant-blue">
+                <SelectValue placeholder="All Supervisors" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Supervisors</SelectItem>
+                <SelectItem value="John Smith">John Smith</SelectItem>
+                <SelectItem value="Sarah Johnson">Sarah Johnson</SelectItem>
+                <SelectItem value="Michael Brown">Michael Brown</SelectItem>
               </SelectContent>
             </Select>
           </div>

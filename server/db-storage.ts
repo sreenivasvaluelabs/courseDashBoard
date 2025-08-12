@@ -144,7 +144,7 @@ export class DatabaseStorage implements IStorage {
       finalCompleted: sql<number>`COUNT(CASE WHEN ${competencyRecords.finalCompletionStatus} = 'Completed' THEN 1 END)::int`,
       trainingCompletedCount: sql<number>`COUNT(CASE WHEN ${competencyRecords.trainingCompleted} = 'Yes' THEN 1 END)::int`,
       contributorCount: sql<number>`COUNT(CASE WHEN ${competencyRecords.contributor} = 'Yes' THEN 1 END)::int`,
-      ideaContributorCount: sql<number>`COUNT(CASE WHEN ${competencyRecords.ideaContributor} = 'Yes' THEN 1 END)::int`,
+      ideaContributorCount: sql<number>`COUNT(CASE WHEN ${competencyRecords.ideaContributor} IN ('Yes', '2025') THEN 1 END)::int`,
       totalRecords: sql<number>`COUNT(*)::int`
     })
     .from(competencyRecords)

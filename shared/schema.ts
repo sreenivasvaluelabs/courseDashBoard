@@ -126,5 +126,9 @@ export interface FilterOptions {
   contributor?: string;
   ideaContributor?: string;
   projectId?: string;
+  projectName?: string;
   clientId?: string;
+  clientName?: string;
+  hcmSupervisorId?: string;
+  hcmSupervisorName?: string;
 }
