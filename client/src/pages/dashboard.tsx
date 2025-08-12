@@ -72,7 +72,8 @@ export default function Dashboard() {
       <ChartsGrid 
         departmentStats={departmentStats}
         courseStats={courseStats}
-        isLoading={departmentLoading || courseLoading}
+        stats={stats}
+        isLoading={departmentLoading || courseLoading || statsLoading}
       />
     </div>
   );

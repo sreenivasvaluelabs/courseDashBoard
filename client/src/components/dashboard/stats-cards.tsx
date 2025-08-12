@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { CheckCircle, Clock, AlertCircle, Percent, TrendingUp, TrendingDown } from "lucide-react";
+import { Users, CheckCircle, XCircle, Lightbulb, TrendingUp, TrendingDown } from "lucide-react";
 import { type DashboardStats } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -11,16 +11,15 @@ interface StatsCardsProps {
 export default function StatsCards({ stats, isLoading }: StatsCardsProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        {[...Array(4)].map((_, i) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
+        {[...Array(6)].map((_, i) => (
           <Card key={i} className="shadow-sm border border-gray-200">
-            <CardContent className="p-6">
+            <CardContent className="p-4">
               <div className="flex items-center">
-                <Skeleton className="w-8 h-8 rounded-md mr-4" />
+                <Skeleton className="w-8 h-8 rounded-md mr-3" />
                 <div className="space-y-2">
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="h-8 w-16" />
-                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-6 w-12" />
                 </div>
               </div>
             </CardContent>
@@ -30,69 +29,77 @@ export default function StatsCards({ stats, isLoading }: StatsCardsProps) {
     );
   }
 
+  const totalAssociates = stats?.totalAssociates || 0;
+  const course1NotCompleted = totalAssociates - (stats?.course1Completed || 0);
+  const course2NotCompleted = totalAssociates - (stats?.course2Completed || 0);
+  const course3NotCompleted = totalAssociates - (stats?.course3Completed || 0);
+
   const cards = [
     {
-      title: "Completed",
-      value: stats?.completedCourses || 0,
+      title: "Total Associates",
+      value: totalAssociates,
+      icon: Users,
+      iconBg: "bg-blue-100",
+      iconColor: "text-blue-600",
+    },
+    {
+      title: "Course 1 Completed",
+      value: stats?.course1Completed || 0,
+      subValue: `${course1NotCompleted} not completed`,
       icon: CheckCircle,
       iconBg: "bg-green-100",
       iconColor: "text-green-600",
-      trend: "+12%",
-      trendIcon: TrendingUp,
-      trendColor: "text-green-600",
     },
     {
-      title: "In Progress",
-      value: stats?.inProgressCourses || 0,
-      icon: Clock,
-      iconBg: "bg-yellow-100",
-      iconColor: "text-yellow-600",
-      trend: "+8%",
-      trendIcon: TrendingUp,
-      trendColor: "text-yellow-600",
+      title: "Course 2 Completed", 
+      value: stats?.course2Completed || 0,
+      subValue: `${course2NotCompleted} not completed`,
+      icon: CheckCircle,
+      iconBg: "bg-green-100",
+      iconColor: "text-green-600",
     },
     {
-      title: "Not Started",
-      value: stats?.notStartedCourses || 0,
-      icon: AlertCircle,
-      iconBg: "bg-red-100",
-      iconColor: "text-red-600",
-      trend: "-5%",
-      trendIcon: TrendingDown,
-      trendColor: "text-red-600",
+      title: "Course 3 Completed",
+      value: stats?.course3Completed || 0,
+      subValue: `${course3NotCompleted} not completed`,
+      icon: CheckCircle,
+      iconBg: "bg-green-100",
+      iconColor: "text-green-600",
     },
     {
-      title: "Completion Rate",
-      value: `${stats?.completionRate?.toFixed(1) || 0}%`,
-      icon: Percent,
+      title: "Training Completed",
+      value: stats?.trainingCompletedCount || 0,
+      icon: CheckCircle,
       iconBg: "bg-cognizant-light",
       iconColor: "text-cognizant-blue",
-      trend: "+3%",
-      trendIcon: TrendingUp,
-      trendColor: "text-green-600",
+    },
+    {
+      title: "Idea Contributors",
+      value: stats?.ideaContributorCount || 0,
+      icon: Lightbulb,
+      iconBg: "bg-yellow-100",
+      iconColor: "text-yellow-600",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
       {cards.map((card) => {
         const Icon = card.icon;
-        const TrendIcon = card.trendIcon;
         
         return (
           <Card key={card.title} className="shadow-sm border border-gray-200">
-            <CardContent className="p-6">
+            <CardContent className="p-4">
               <div className="flex items-center">
-                <div className={`flex-shrink-0 w-8 h-8 ${card.iconBg} rounded-md flex items-center justify-center`}>
-                  <Icon className={`h-4 w-4 ${card.iconColor}`} />
+                <div className={`${card.iconBg} p-2 rounded-md mr-3`}>
+                  <Icon className={`w-5 h-5 ${card.iconColor}`} />
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">{card.title}</p>
-                  <p className="text-2xl font-semibold text-gray-900">{card.value}</p>
-                  <p className={`text-sm flex items-center ${card.trendColor}`}>
-                    <TrendIcon className="h-3 w-3 mr-1" />
-                    {card.trend} from last month
-                  </p>
+                <div>
+                  <p className="text-xs font-medium text-gray-600">{card.title}</p>
+                  <p className="text-xl font-bold text-gray-900">{card.value}</p>
+                  {card.subValue && (
+                    <p className="text-xs text-gray-500">{card.subValue}</p>
+                  )}
                 </div>
               </div>
             </CardContent>

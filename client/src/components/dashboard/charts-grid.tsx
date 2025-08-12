@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, LineChart, Line, ResponsiveContainer } from "recharts";
+import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { type DepartmentStats, type CourseStats } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MoreHorizontal } from "lucide-react";
@@ -8,27 +8,13 @@ import { Button } from "@/components/ui/button";
 interface ChartsGridProps {
   departmentStats?: DepartmentStats[];
   courseStats?: CourseStats[];
+  stats?: any;
   isLoading: boolean;
 }
 
 const COLORS = ['hsl(212, 100%, 40%)', 'hsl(173, 58%, 39%)', 'hsl(43, 74%, 66%)', 'hsl(27, 87%, 67%)', 'hsl(197, 37%, 24%)'];
 
-const statusData = [
-  { name: 'Completed', value: 892, color: '#10B981' },
-  { name: 'In Progress', value: 156, color: '#F59E0B' },
-  { name: 'Not Started', value: 199, color: '#EF4444' },
-];
-
-const trendData = [
-  { month: 'Jan', completed: 120 },
-  { month: 'Feb', completed: 145 },
-  { month: 'Mar', completed: 165 },
-  { month: 'Apr', completed: 180 },
-  { month: 'May', completed: 195 },
-  { month: 'Jun', completed: 210 },
-];
-
-export default function ChartsGrid({ departmentStats, courseStats, isLoading }: ChartsGridProps) {
+export default function ChartsGrid({ departmentStats, courseStats, stats, isLoading }: ChartsGridProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -46,21 +32,46 @@ export default function ChartsGrid({ departmentStats, courseStats, isLoading }: 
     );
   }
 
-  const departmentChartData = departmentStats?.map(dept => ({
-    department: dept.department,
-    completionRate: Math.round(dept.completionRate),
-  })) || [];
+  const totalAssociates = stats?.totalAssociates || 0;
+  const course1Completed = stats?.course1Completed || 0;
+  const course2Completed = stats?.course2Completed || 0;
+  const course3Completed = stats?.course3Completed || 0;
+  const trainingCompletedCount = stats?.trainingCompletedCount || 0;
+  const ideaContributorCount = stats?.ideaContributorCount || 0;
 
-  const topCourses = courseStats?.slice(0, 4) || [];
+  // Course completion data for pie chart
+  const courseCompletionData = [
+    { name: 'Course 1 Completed', value: course1Completed, color: '#10B981' },
+    { name: 'Course 1 Not Completed', value: totalAssociates - course1Completed, color: '#EF4444' },
+  ];
+
+  // Course comparison data for bar chart
+  const courseComparisonData = [
+    { course: 'Course 1', completed: course1Completed, notCompleted: totalAssociates - course1Completed },
+    { course: 'Course 2', completed: course2Completed, notCompleted: totalAssociates - course2Completed },
+    { course: 'Course 3', completed: course3Completed, notCompleted: totalAssociates - course3Completed },
+  ];
+
+  // Contributor status data
+  const contributorData = [
+    { name: 'Training Completed', value: trainingCompletedCount, color: '#3B82F6' },
+    { name: 'Training Not Completed', value: totalAssociates - trainingCompletedCount, color: '#94A3B8' },
+  ];
+
+  // Idea contributor data  
+  const ideaContributorData = [
+    { name: 'Idea Contributors', value: ideaContributorCount, color: '#F59E0B' },
+    { name: 'Non-Contributors', value: totalAssociates - ideaContributorCount, color: '#D1D5DB' },
+  ];
 
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        {/* Completion Status Pie Chart */}
+        {/* Course 1 Completion Status */}
         <Card className="shadow-sm border border-gray-200">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg font-semibold text-gray-900">
-              Completion Status
+              Course 1 Completion Status
             </CardTitle>
             <Button variant="ghost" size="sm">
               <MoreHorizontal className="h-4 w-4" />
@@ -70,7 +81,7 @@ export default function ChartsGrid({ departmentStats, courseStats, isLoading }: 
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
-                  data={statusData}
+                  data={courseCompletionData}
                   cx="50%"
                   cy="50%"
                   innerRadius={60}
@@ -78,7 +89,7 @@ export default function ChartsGrid({ departmentStats, courseStats, isLoading }: 
                   paddingAngle={5}
                   dataKey="value"
                 >
-                  {statusData.map((entry, index) => (
+                  {courseCompletionData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
@@ -89,11 +100,11 @@ export default function ChartsGrid({ departmentStats, courseStats, isLoading }: 
           </CardContent>
         </Card>
 
-        {/* Department Performance Bar Chart */}
+        {/* Course Comparison Bar Chart */}
         <Card className="shadow-sm border border-gray-200">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg font-semibold text-gray-900">
-              Department Performance
+              Course Completion Comparison
             </CardTitle>
             <Button variant="ghost" size="sm">
               <MoreHorizontal className="h-4 w-4" />
@@ -101,12 +112,14 @@ export default function ChartsGrid({ departmentStats, courseStats, isLoading }: 
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={departmentChartData}>
+              <BarChart data={courseComparisonData}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="department" />
-                <YAxis domain={[0, 100]} />
+                <XAxis dataKey="course" />
+                <YAxis />
                 <Tooltip />
-                <Bar dataKey="completionRate" fill="hsl(212, 100%, 40%)" />
+                <Legend />
+                <Bar dataKey="completed" fill="#10B981" name="Completed" />
+                <Bar dataKey="notCompleted" fill="#EF4444" name="Not Completed" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -114,11 +127,11 @@ export default function ChartsGrid({ departmentStats, courseStats, isLoading }: 
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Monthly Progress Trend */}
+        {/* Training Completion Status */}
         <Card className="shadow-sm border border-gray-200">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg font-semibold text-gray-900">
-              Monthly Progress Trend
+              Training Completion Status
             </CardTitle>
             <Button variant="ghost" size="sm">
               <MoreHorizontal className="h-4 w-4" />
@@ -126,70 +139,57 @@ export default function ChartsGrid({ departmentStats, courseStats, isLoading }: 
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis />
+              <PieChart>
+                <Pie
+                  data={contributorData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={120}
+                  paddingAngle={5}
+                  dataKey="value"
+                >
+                  {contributorData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
                 <Tooltip />
-                <Line 
-                  type="monotone" 
-                  dataKey="completed" 
-                  stroke="hsl(212, 100%, 40%)" 
-                  strokeWidth={2}
-                  dot={{ fill: "hsl(212, 100%, 40%)" }}
-                />
-              </LineChart>
+                <Legend />
+              </PieChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        {/* Top Performing Courses */}
+        {/* Idea Contributors */}
         <Card className="shadow-sm border border-gray-200">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg font-semibold text-gray-900">
-              Top Performing Courses
+              Idea Contributors
             </CardTitle>
             <Button variant="ghost" size="sm">
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {topCourses.length > 0 ? topCourses.map((course, index) => (
-                <div key={course.courseName} className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div 
-                      className={`w-8 h-8 rounded-full flex items-center justify-center
-                        ${index === 0 ? 'bg-green-100' : index === 1 ? 'bg-blue-100' : index === 2 ? 'bg-yellow-100' : 'bg-purple-100'}`}
-                    >
-                      <span 
-                        className={`text-xs font-semibold
-                          ${index === 0 ? 'text-green-800' : index === 1 ? 'text-blue-800' : index === 2 ? 'text-yellow-800' : 'text-purple-800'}`}
-                      >
-                        {index + 1}
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">{course.courseName}</p>
-                      <p className="text-xs text-gray-500">{course.courseCategory}</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-gray-900">
-                      {Math.round(course.completionRate)}%
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {course.totalParticipants} participants
-                    </p>
-                  </div>
-                </div>
-              )) : (
-                <div className="text-center py-8 text-gray-500">
-                  <p>No course data available</p>
-                  <p className="text-sm">Upload data to see course statistics</p>
-                </div>
-              )}
-            </div>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={ideaContributorData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={120}
+                  paddingAngle={5}
+                  dataKey="value"
+                >
+                  {ideaContributorData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
           </CardContent>
         </Card>
       </div>
