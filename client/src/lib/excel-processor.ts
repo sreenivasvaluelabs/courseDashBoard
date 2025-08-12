@@ -47,29 +47,55 @@ function processJsonData(jsonData: any[]): ExcelProcessingResult {
   jsonData.forEach((row, index) => {
     try {
       const record: InsertCompetencyRecord = {
-        employeeId: String(row['Employee ID'] || row['EmployeeID'] || '').trim(),
-        employeeName: String(row['Employee Name'] || row['Name'] || '').trim(),
-        employeeEmail: String(row['Email'] || row['Employee Email'] || '').trim(),
-        department: String(row['Department'] || '').trim(),
-        courseName: String(row['Course Name'] || row['Course'] || '').trim(),
-        courseCategory: String(row['Course Category'] || row['Category'] || '').trim(),
-        status: normalizeStatus(String(row['Status'] || 'not-started')),
-        progress: Math.max(0, Math.min(100, parseInt(String(row['Progress'] || '0')) || 0)),
-        startDate: parseDate(row['Start Date']),
-        completionDate: parseDate(row['Completion Date']),
-        dueDate: parseDate(row['Due Date']),
+        associateId: String(row['AssociateID'] || '').trim(),
+        associateName: String(row['AssociateName'] || '').trim(),
+        vertical: row['Vertical(New)'] || row['Vertical'] || null,
+        grade: row['Grade'] || null,
+        currentPractice: row['Current Practice'] || null,
+        
+        course1Code: row['Course 1'] || null,
+        course1Name: row['CourseName'] || null,
+        course1Status: row['Course1 Completion_Status'] || null,
+        course1CompletionDate: parseExcelDate(row['Course1_completion_Date']),
+        
+        course2Code: row['Course 2'] || null,
+        course2Name: row['Course 2 Name'] || null,
+        course2Status: row['Course2Completion _Status'] || null,
+        course2CompletionDate: parseExcelDate(row['Course2_completion_Date']),
+        
+        course3Code: row['Course 3 Code'] || null,
+        course3Name: row['Course 3 Name'] || null,
+        course3Status: row['Course3Completion_Status'] || null,
+        course3CompletionDate: parseExcelDate(row['Course3_completion_Date']),
+        
+        finalCompletionStatus: row['Final Completion Status'] || null,
+        
+        projectId: String(row['ProjectId'] || '').trim() || null,
+        projectName: row['ProjectName'] || null,
+        
+        clientId: String(row['Client_id'] || '').trim() || null,
+        clientName: row['Client_Name'] || null,
+        
+        departmentCode: row['DepartmentCode'] || null,
+        departmentDescription: row['DepartmentDescription'] || null,
+        
+        hcmSupervisorId: String(row['HCMSupervisorId'] || '').trim() || null,
+        hcmSupervisorName: row['HCMSupervisorName'] || null,
+        
+        market: row['Market'] || null,
+        marketUnit: row['Market Unit'] || null,
+        practiceArea: row['Practice Area'] || null,
+        serviceLine: row['Service_Line'] || null,
+        competency: row['Competency'] || null,
+        
+        trainingCompleted: row['Training completed?'] || null,
+        contributor: String(row['Contributor?'] || '').trim() || null,
+        ideaContributor: String(row['Idea contributor?'] || '').trim() || null,
       };
       
       // Validate required fields
-      if (!record.employeeId || !record.employeeName || !record.employeeEmail || 
-          !record.department || !record.courseName) {
-        errors.push(`Row ${index + 2}: Missing required fields`);
-        return;
-      }
-      
-      // Validate email format
-      if (!isValidEmail(record.employeeEmail)) {
-        errors.push(`Row ${index + 2}: Invalid email format`);
+      if (!record.associateId || !record.associateName) {
+        errors.push(`Row ${index + 2}: Missing required fields (AssociateID, AssociateName)`);
         return;
       }
       
@@ -88,23 +114,18 @@ function processJsonData(jsonData: any[]): ExcelProcessingResult {
   };
 }
 
-function normalizeStatus(status: string): 'completed' | 'in-progress' | 'not-started' {
-  const normalized = status.toLowerCase().trim();
-  
-  if (normalized.includes('complete')) return 'completed';
-  if (normalized.includes('progress') || normalized.includes('ongoing')) return 'in-progress';
-  return 'not-started';
-}
-
-function parseDate(dateValue: any): Date | null {
+function parseExcelDate(dateValue: any): Date | null {
   if (!dateValue) return null;
   
   try {
     if (dateValue instanceof Date) return dateValue;
     
-    // Handle Excel serial dates
+    // Handle Excel serial dates (days since 1900-01-01)
     if (typeof dateValue === 'number') {
-      return XLSX.SSF.parse_date_code(dateValue);
+      // Excel serial date to JavaScript Date
+      const excelEpoch = new Date(1900, 0, 1);
+      const jsDate = new Date(excelEpoch.getTime() + (dateValue - 1) * 86400000);
+      return jsDate;
     }
     
     const parsed = new Date(dateValue);
@@ -112,9 +133,4 @@ function parseDate(dateValue: any): Date | null {
   } catch {
     return null;
   }
-}
-
-function isValidEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
 }

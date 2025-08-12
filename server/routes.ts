@@ -8,6 +8,30 @@ import * as XLSX from "xlsx";
 
 const upload = multer({ storage: multer.memoryStorage() });
 
+function parseDate(dateValue: any): Date | null {
+  if (!dateValue) return null;
+  
+  try {
+    if (dateValue instanceof Date) return dateValue;
+    
+    // Handle Excel serial dates
+    if (typeof dateValue === 'number') {
+      const excelEpoch = new Date(1900, 0, 1);
+      return new Date(excelEpoch.getTime() + (dateValue - 1) * 86400000);
+    }
+    
+    // Handle string dates like "15-11-2024 08:13"
+    if (typeof dateValue === 'string') {
+      const parsed = new Date(dateValue);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+    
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Get competency records with pagination and filters
@@ -16,10 +40,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const page = parseInt(req.query.page as string) || 0;
       const limit = parseInt(req.query.limit as string) || 100;
       const filters: FilterOptions = {
-        status: req.query.status as string,
+        finalStatus: req.query.finalStatus as string,
+        course1Status: req.query.course1Status as string,
+        course2Status: req.query.course2Status as string,
+        course3Status: req.query.course3Status as string,
+        vertical: req.query.vertical as string,
         department: req.query.department as string,
-        course: req.query.course as string,
-        dateRange: req.query.dateRange as string,
+        grade: req.query.grade as string,
+        market: req.query.market as string,
+        practiceArea: req.query.practiceArea as string,
+        trainingCompleted: req.query.trainingCompleted as string,
+        contributor: req.query.contributor as string,
+        ideaContributor: req.query.ideaContributor as string,
+        projectId: req.query.projectId as string,
+        clientId: req.query.clientId as string,
       };
 
       // Remove undefined filters
@@ -110,23 +144,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       jsonData.forEach((row: any) => {
         try {
           const record = {
-            employeeId: row["Employee ID"] || row["EmployeeID"] || "",
-            employeeName: row["Employee Name"] || row["Name"] || "",
-            employeeEmail: row["Email"] || row["Employee Email"] || "",
-            department: row["Department"] || "",
-            courseName: row["Course Name"] || row["Course"] || "",
-            courseCategory: row["Course Category"] || row["Category"] || "",
-            status: row["Status"] || "not-started",
-            progress: parseInt(row["Progress"] || "0"),
-            startDate: row["Start Date"] ? new Date(row["Start Date"]) : null,
-            completionDate: row["Completion Date"] ? new Date(row["Completion Date"]) : null,
-            dueDate: row["Due Date"] ? new Date(row["Due Date"]) : null,
+            associateId: row["AssociateID"]?.toString() || "",
+            associateName: row["AssociateName"] || "",
+            vertical: row["Vertical(New)"] || row["Vertical"] || null,
+            grade: row["Grade"] || null,
+            currentPractice: row["Current Practice"] || null,
+            
+            course1Code: row["Course 1"] || null,
+            course1Name: row["CourseName"] || null,
+            course1Status: row["Course1 Completion_Status"] || null,
+            course1CompletionDate: parseDate(row["Course1_completion_Date"]),
+            
+            course2Code: row["Course 2"] || null,
+            course2Name: row["Course 2 Name"] || null,
+            course2Status: row["Course2Completion _Status"] || null,
+            course2CompletionDate: parseDate(row["Course2_completion_Date"]),
+            
+            course3Code: row["Course 3 Code"] || null,
+            course3Name: row["Course 3 Name"] || null,
+            course3Status: row["Course3Completion_Status"] || null,
+            course3CompletionDate: parseDate(row["Course3_completion_Date"]),
+            
+            finalCompletionStatus: row["Final Completion Status"] || null,
+            
+            projectId: row["ProjectId"]?.toString() || null,
+            projectName: row["ProjectName"] || null,
+            
+            clientId: row["Client_id"]?.toString() || null,
+            clientName: row["Client_Name"] || null,
+            
+            departmentCode: row["DepartmentCode"] || null,
+            departmentDescription: row["DepartmentDescription"] || null,
+            
+            hcmSupervisorId: row["HCMSupervisorId"]?.toString() || null,
+            hcmSupervisorName: row["HCMSupervisorName"] || null,
+            
+            market: row["Market"] || null,
+            marketUnit: row["Market Unit"] || null,
+            practiceArea: row["Practice Area"] || null,
+            serviceLine: row["Service_Line"] || null,
+            competency: row["Competency"] || null,
+            
+            trainingCompleted: row["Training completed?"] || null,
+            contributor: row["Contributor?"]?.toString() || null,
+            ideaContributor: row["Idea contributor?"]?.toString() || null,
           };
 
           const validatedRecord = insertCompetencyRecordSchema.parse(record);
           records.push(validatedRecord);
         } catch (error) {
-          console.error("Error processing row:", error);
+          console.error("Error processing row:", error, row);
         }
       });
 
@@ -145,10 +212,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/dashboard/stats", async (req, res) => {
     try {
       const filters: FilterOptions = {
-        status: req.query.status as string,
+        finalStatus: req.query.finalStatus as string,
+        course1Status: req.query.course1Status as string,
+        course2Status: req.query.course2Status as string,
+        course3Status: req.query.course3Status as string,
+        vertical: req.query.vertical as string,
         department: req.query.department as string,
-        course: req.query.course as string,
-        dateRange: req.query.dateRange as string,
+        grade: req.query.grade as string,
+        market: req.query.market as string,
+        practiceArea: req.query.practiceArea as string,
+        trainingCompleted: req.query.trainingCompleted as string,
+        contributor: req.query.contributor as string,
+        ideaContributor: req.query.ideaContributor as string,
+        projectId: req.query.projectId as string,
+        clientId: req.query.clientId as string,
       };
 
       Object.keys(filters).forEach(key => {
@@ -167,16 +244,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get department stats
   app.get("/api/dashboard/departments", async (req, res) => {
     try {
-      const filters: FilterOptions = {
-        status: req.query.status as string,
-        department: req.query.department as string,
-        course: req.query.course as string,
-        dateRange: req.query.dateRange as string,
-      };
-
-      Object.keys(filters).forEach(key => {
-        if (!filters[key as keyof FilterOptions]) {
-          delete filters[key as keyof FilterOptions];
+      const filters: FilterOptions = {};
+      Object.keys(req.query).forEach(key => {
+        if (req.query[key]) {
+          (filters as any)[key] = req.query[key];
         }
       });
 
@@ -190,16 +261,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get course stats
   app.get("/api/dashboard/courses", async (req, res) => {
     try {
-      const filters: FilterOptions = {
-        status: req.query.status as string,
-        department: req.query.department as string,
-        course: req.query.course as string,
-        dateRange: req.query.dateRange as string,
-      };
-
-      Object.keys(filters).forEach(key => {
-        if (!filters[key as keyof FilterOptions]) {
-          delete filters[key as keyof FilterOptions];
+      const filters: FilterOptions = {};
+      Object.keys(req.query).forEach(key => {
+        if (req.query[key]) {
+          (filters as any)[key] = req.query[key];
         }
       });
 
@@ -207,6 +272,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(stats);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch course stats" });
+    }
+  });
+
+  // Get vertical stats
+  app.get("/api/dashboard/verticals", async (req, res) => {
+    try {
+      const filters: FilterOptions = {};
+      Object.keys(req.query).forEach(key => {
+        if (req.query[key]) {
+          (filters as any)[key] = req.query[key];
+        }
+      });
+
+      const stats = await storage.getVerticalStats(filters);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch vertical stats" });
+    }
+  });
+
+  // Get project stats
+  app.get("/api/dashboard/projects", async (req, res) => {
+    try {
+      const filters: FilterOptions = {};
+      Object.keys(req.query).forEach(key => {
+        if (req.query[key]) {
+          (filters as any)[key] = req.query[key];
+        }
+      });
+
+      const stats = await storage.getProjectStats(filters);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch project stats" });
     }
   });
 
